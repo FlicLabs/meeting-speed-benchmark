@@ -1,3 +1,6 @@
 node_modules/
+fixtures/
+*.y4m
+*.wav
+*.png
 .DS_Store
-*.log

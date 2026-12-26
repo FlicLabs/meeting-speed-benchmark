@@ -1,26 +1,28 @@
 {
   "name": "meeting-speed-benchmark",
-  "version": "1.0.0",
-  "description": "Reproducible Playwright + Chromium CDP + WebRTC getStats() benchmark suite for measuring video meeting join speed, click-to-conversation, glass-to-glass latency, and low-bandwidth stability (350 kbps / 150 kbps).",
+  "version": "2.0.0",
+  "description": "Reproducible Playwright + Chromium CDP + Bidirectional UDP Packet Shaper + ffmpeg libvmaf WebRTC benchmark suite for video meeting cold-load and low-bandwidth quality.",
   "type": "module",
   "license": "MIT",
   "bin": {
     "meeting-speed-bench": "./src/cli.mjs"
   },
   "scripts": {
+    "prepare:fixtures": "node src/prepare-fixtures.mjs",
     "bench:join": "node src/bench-join.mjs",
+    "bench:v2": "node src/bench-v2-real-video.mjs",
     "bench:equivalency": "node src/bench-equivalency.mjs"
   },
   "keywords": [
     "webrtc",
     "benchmark",
+    "vmaf",
+    "libvmaf",
+    "bufferbloat",
     "video-conferencing",
     "playwright",
     "latency",
     "web-performance",
-    "zoom",
-    "google-meet",
-    "microsoft-teams",
     "meetful"
   ],
   "dependencies": {

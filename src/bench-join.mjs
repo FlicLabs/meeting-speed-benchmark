@@ -1,16 +1,15 @@
 #!/usr/bin/env node
 /**
- * Reproducible Cold & Warm Join-Screen Benchmark (Playwright + Chromium CDP).
+ * Reproducible Cold Join-Screen Benchmark (Playwright + Chromium CDP).
  *
- * Measures:
- *  - First Contentful Paint (FCP)
- *  - Largest Contentful Paint (LCP)
- *  - Ready / Interactive time (first primary CTA visible)
- *  - Total compressed network bytes downloaded + JS bytes + request count
+ * Measures on empty browser cache:
+ *  - First Contentful Paint (FCP) & Largest Contentful Paint (LCP)
+ *  - Ready time (primary room Join CTA visible) + bytes already transferred at ready
+ *  - Full window `load` time + total compressed bytes, JS bytes, CSS bytes, & request count
  *
  * Usage:
  *   node src/bench-join.mjs --targets meetful,zoom,jitsi --profile mobile4g --runs 3
- *   node src/bench-join.mjs --url https://meetful.com/ --name Custom --profile broadband --runs 1
+ *   node src/bench-join.mjs --url https://meetful.com/<room> --name Custom --profile broadband --runs 1
  */
 import { chromium } from 'playwright';
 import { NETWORK_PROFILES } from './profiles.mjs';
@@ -38,6 +37,7 @@ const median = arr => {
 };
 
 async function measureOnce(browser, target, profile, timeoutMs) {
+  const targetUrl = target.resolveUrl ? await target.resolveUrl() : target.url;
   const ctx = await browser.newContext({
     viewport: profile.viewport,
     isMobile: !!profile.isMobile,
@@ -62,6 +62,7 @@ async function measureOnce(browser, target, profile, timeoutMs) {
 
   let totalBytes = 0;
   let jsBytes = 0;
+  let cssBytes = 0;
   let requests = 0;
   const mimeByReq = new Map();
 
@@ -74,6 +75,7 @@ async function measureOnce(browser, target, profile, timeoutMs) {
     requests++;
     const mime = mimeByReq.get(ev.requestId) || '';
     if (/javascript|ecmascript/i.test(mime)) jsBytes += sz;
+    if (/css/i.test(mime)) cssBytes += sz;
   });
 
   await page.addInitScript(() => {
@@ -90,14 +92,19 @@ async function measureOnce(browser, target, profile, timeoutMs) {
   const t0 = performance.now();
   let timedOut = false;
   let readyMs = null;
+  let loadMs = null;
+  let bytesAtReadyKB = null;
   let fcpMs = null;
   let lcpMs = null;
-  let finalUrl = target.url;
+  let finalUrl = targetUrl;
 
   try {
-    await page.goto(target.url, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
+    await page.goto(targetUrl, { waitUntil: 'domcontentloaded', timeout: timeoutMs });
     await page.locator(target.readySelector).first().waitFor({ state: 'visible', timeout: Math.max(3000, timeoutMs - (performance.now() - t0)) });
     readyMs = Math.round(performance.now() - t0);
+    bytesAtReadyKB = +(totalBytes / 1024).toFixed(1);
+    await page.waitForLoadState('load', { timeout: 20000 }).catch(() => {});
+    loadMs = Math.round(performance.now() - t0);
     await page.waitForLoadState('networkidle', { timeout: 6000 }).catch(() => {});
     finalUrl = page.url();
     const perf = await page.evaluate(() => {
@@ -116,10 +123,13 @@ async function measureOnce(browser, target, profile, timeoutMs) {
   return {
     timedOut,
     readyMs,
+    loadMs,
+    bytesAtReadyKB,
     fcpMs,
     lcpMs,
-    totalKB: Math.round(totalBytes / 1024),
-    jsKB: Math.round(jsBytes / 1024),
+    totalKB: +(totalBytes / 1024).toFixed(1),
+    jsKB: +(jsBytes / 1024).toFixed(1),
+    cssKB: +(cssBytes / 1024).toFixed(1),
     requests,
     finalUrl,
   };
@@ -160,10 +170,13 @@ async function main() {
         name: target.name,
         url: target.url,
         medianReadyMs: median(runs.map(r => r.readyMs)),
+        medianLoadMs: median(runs.map(r => r.loadMs)),
+        medianBytesAtReadyKB: median(runs.map(r => r.bytesAtReadyKB)),
         medianFcpMs: median(runs.map(r => r.fcpMs)),
         medianLcpMs: median(runs.map(r => r.lcpMs)),
         medianTotalKB: median(runs.map(r => r.totalKB)),
         medianJsKB: median(runs.map(r => r.jsKB)),
+        medianCssKB: median(runs.map(r => r.cssKB)),
         medianRequests: median(runs.map(r => r.requests)),
         timeouts: runs.filter(r => r.timedOut).length,
         runs,

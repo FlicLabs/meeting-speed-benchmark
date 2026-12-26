@@ -4,11 +4,26 @@
  */
 export const ADAPTERS = {
   meetful: {
-    name: 'Meetful',
+    name: 'Meetful Live Room Door',
+    url: 'https://meetful.com/<room-code>',
+    async resolveUrl() {
+      const r = await fetch('https://meetful.com/api/meeting', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: '{}',
+      });
+      const j = await r.json();
+      if (!j?.code) throw new Error('Failed to create live Meetful room');
+      return `https://meetful.com/${j.code}`;
+    },
+    readySelector: '#gstartM',
+    notes: 'Actual live guest room invitation URL (no sign-in or app download on desktop or mobile web).',
+  },
+  'meetful-home': {
+    name: 'Meetful Homepage',
     url: 'https://meetful.com/',
-    // Wait until a primary join / start meeting control is visible and clickable
-    readySelector: 'button, a[data-start], [data-start]',
-    notes: 'No sign-in or app download required on desktop or mobile web.',
+    readySelector: '#gstart, a[data-start], [data-start]',
+    notes: 'Landing page only — use `meetful` (live room URL) for room-to-room comparisons.',
   },
   zoom: {
     name: 'Zoom Web',

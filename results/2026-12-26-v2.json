@@ -1,0 +1,854 @@
+{
+  "date": "2026-12-26",
+  "version": "2.0.0",
+  "methodology": {
+    "videoFixture": "Xiph Derf Johnny_1280x720_30.y4m (300 frames, 10.0s, bottom 16px frame-ID strip cropped to 1280x704 before scoring)",
+    "audioFixture": "48 kHz mono human-cadence speech WAV with 600-700 ms natural DTX pauses",
+    "shaper": "Wire-byte bidirectional UDP shaper (pkt + 28 B IPv4/UDP header, serialization timer, bounded FIFO queue, RTT/2, seeded jitter, seeded loss, seed=20261226)",
+    "scoring": "ffmpeg libvmaf + float_ssim + psnr on source-frame-aligned lossless decoded receiver PNGs, plus requestVideoFrameCallback temporal cadence & RTCPeerConnection.getStats()",
+    "windowSec": 20,
+    "warmupSec": 6
+  },
+  "liveProdColdLoad": {
+    "roomUrl": "https://meetful.com/neq-ytiu-bqf",
+    "deployedRev": "a6fc250553499e0b7028f0606f41dc677603decf",
+    "beforeToday": {
+      "totalKB": 632.6,
+      "reqCount": 66,
+      "broadbandLoadMs": 1319,
+      "mobile4gReadyMs": 548,
+      "mobile4gLoadMs": 2863,
+      "mobile4gAppJsMs": 3481,
+      "poor3gReadyMs": 3571,
+      "poor3gLoadMs": 11510
+    },
+    "afterDec26": {
+      "broadband": {
+        "readyMs": 234,
+        "loadMs": 469,
+        "appJsMs": 468,
+        "fcpMs": 232,
+        "lcpMs": 232,
+        "bytesAtReadyKB": 45.1,
+        "totalKB": 483.9,
+        "jsKB": 250.5,
+        "cssKB": 81.4,
+        "reqCount": 31
+      },
+      "mobile4g": {
+        "readyMs": 563,
+        "loadMs": 2022,
+        "appJsMs": 2681,
+        "fcpMs": 484,
+        "lcpMs": 484,
+        "bytesAtReadyKB": 49.6,
+        "totalKB": 484,
+        "jsKB": 250.5,
+        "cssKB": 81.4,
+        "reqCount": 31
+      },
+      "poor3g": {
+        "readyMs": 2509,
+        "loadMs": 7964,
+        "appJsMs": 10470,
+        "fcpMs": 1572,
+        "lcpMs": 1572,
+        "bytesAtReadyKB": 54.6,
+        "totalKB": 484.1,
+        "jsKB": 250.5,
+        "cssKB": 81.4,
+        "reqCount": 31
+      }
+    }
+  },
+  "realVideoShaper": {
+    "baselineDec25": [
+      {
+        "tag": "baseline-prod",
+        "profileKey": "hotel350k",
+        "profileLabel": "Bad Hotel Wi-Fi (350k / 150ms / 20ms jit / 2% loss)",
+        "codecOverride": "default",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 284,
+            "wireOutKbps": 252,
+            "packetsIn": 2252,
+            "packetsSent": 2140,
+            "dropsQueue": 75,
+            "dropsLoss": 52,
+            "lossTotalPct": 5.64,
+            "avgQueueMs": 27.4,
+            "maxQueueMs": 179.1
+          },
+          "bToA": {
+            "wireInKbps": 267,
+            "wireOutKbps": 261,
+            "packetsIn": 2268,
+            "packetsSent": 2220,
+            "dropsQueue": 27,
+            "dropsLoss": 29,
+            "lossTotalPct": 2.47,
+            "avgQueueMs": 26.3,
+            "maxQueueMs": 180
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 80,
+          "totalSamples": 80,
+          "vmafMean": 27.43,
+          "vmafP5": 0,
+          "ssimMean": 0.9175,
+          "psnrMean": 28.97
+        },
+        "axisB_temporal": {
+          "presentedFps": 19.9,
+          "p95InterFrameMs": 99.2,
+          "maxInterFrameMs": 1466.8,
+          "staleSamplePct": 15,
+          "webrtcFreezes": 10,
+          "webrtcFreezeSec": 3.7
+        },
+        "axisC_frameAge": {
+          "medianMs": 173,
+          "p95Ms": 323,
+          "samples": 37
+        },
+        "senderPeerA": {
+          "codec": "video/H264",
+          "encoder": "OpenH264",
+          "outRes": "480x270",
+          "encodedFps": 25.4,
+          "qpAvg": 23,
+          "encodeMsPerFrame": 0.48,
+          "videoOutKbps": 204,
+          "audioOutKbps": 20,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 240,
+          "limitReason": "bandwidth",
+          "rttMs": 187
+        },
+        "receiverPeerB": {
+          "codec": "video/H264",
+          "res": "320x180",
+          "decodedFps": 25.1,
+          "framesDropped": 29,
+          "videoInKbps": 175,
+          "audioInKbps": 20,
+          "videoBufferMs": 176,
+          "audioBufferMs": 254,
+          "audioConcealedPct": 0,
+          "audioNonSilentConcealedPct": 0
+        }
+      },
+      {
+        "tag": "baseline-prod",
+        "profileKey": "severe150k",
+        "profileLabel": "Severe 4G (150k / 200ms / 30ms jit / 5% loss)",
+        "codecOverride": "default",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 552,
+            "wireOutKbps": 132,
+            "packetsIn": 3230,
+            "packetsSent": 1824,
+            "dropsQueue": 1240,
+            "dropsLoss": 181,
+            "lossTotalPct": 43.99,
+            "avgQueueMs": 137,
+            "maxQueueMs": 220
+          },
+          "bToA": {
+            "wireInKbps": 251,
+            "wireOutKbps": 117,
+            "packetsIn": 2116,
+            "packetsSent": 1712,
+            "dropsQueue": 316,
+            "dropsLoss": 107,
+            "lossTotalPct": 19.99,
+            "avgQueueMs": 93.4,
+            "maxQueueMs": 219.9
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 66,
+          "totalSamples": 80,
+          "vmafMean": 40.87,
+          "vmafP5": 0,
+          "ssimMean": 0.9357,
+          "psnrMean": 30.94
+        },
+        "axisB_temporal": {
+          "presentedFps": 4.5,
+          "p95InterFrameMs": 433.5,
+          "maxInterFrameMs": 2875,
+          "staleSamplePct": 78.8,
+          "webrtcFreezes": 5,
+          "webrtcFreezeSec": 4.51
+        },
+        "axisC_frameAge": {
+          "medianMs": 2219,
+          "p95Ms": 2585,
+          "samples": 8
+        },
+        "senderPeerA": {
+          "codec": "video/VP9",
+          "encoder": "",
+          "outRes": "0x0",
+          "encodedFps": 18.1,
+          "qpAvg": 36.7,
+          "encodeMsPerFrame": 0.39,
+          "videoOutKbps": 462,
+          "audioOutKbps": 14,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 82,
+          "limitReason": "none",
+          "rttMs": 200
+        },
+        "receiverPeerB": {
+          "codec": "unknown",
+          "res": "0x0",
+          "decodedFps": 13.9,
+          "framesDropped": 0,
+          "videoInKbps": 72,
+          "audioInKbps": 13,
+          "videoBufferMs": 1334,
+          "audioBufferMs": 336,
+          "audioConcealedPct": 2.17,
+          "audioNonSilentConcealedPct": 1.56
+        }
+      },
+      {
+        "tag": "baseline-prod",
+        "profileKey": "bufferbloat",
+        "profileLabel": "Bufferbloat (350k / 80ms / 1500ms queue / 0% loss)",
+        "codecOverride": "default",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 365,
+            "wireOutKbps": 302,
+            "packetsIn": 2282,
+            "packetsSent": 2235,
+            "dropsQueue": 195,
+            "dropsLoss": 0,
+            "lossTotalPct": 8.55,
+            "avgQueueMs": 420.4,
+            "maxQueueMs": 1499.9
+          },
+          "bToA": {
+            "wireInKbps": 281,
+            "wireOutKbps": 296,
+            "packetsIn": 2159,
+            "packetsSent": 2267,
+            "dropsQueue": 21,
+            "dropsLoss": 0,
+            "lossTotalPct": 0.97,
+            "avgQueueMs": 243.8,
+            "maxQueueMs": 1498.7
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 80,
+          "totalSamples": 80,
+          "vmafMean": 37.14,
+          "vmafP5": 13.99,
+          "ssimMean": 0.9511,
+          "psnrMean": 31.02
+        },
+        "axisB_temporal": {
+          "presentedFps": 20,
+          "p95InterFrameMs": 67.4,
+          "maxInterFrameMs": 1257.5,
+          "staleSamplePct": 25,
+          "webrtcFreezes": 2,
+          "webrtcFreezeSec": 8
+        },
+        "axisC_frameAge": {
+          "medianMs": 369,
+          "p95Ms": 3347,
+          "samples": 41
+        },
+        "senderPeerA": {
+          "codec": "video/VP9",
+          "encoder": "",
+          "outRes": "0x0",
+          "encodedFps": 23.4,
+          "qpAvg": 22.6,
+          "encodeMsPerFrame": 0.62,
+          "videoOutKbps": 298,
+          "audioOutKbps": 14,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 295,
+          "limitReason": "none",
+          "rttMs": 114
+        },
+        "receiverPeerB": {
+          "codec": "unknown",
+          "res": "0x0",
+          "decodedFps": 22.6,
+          "framesDropped": 5,
+          "videoInKbps": 234,
+          "audioInKbps": 15,
+          "videoBufferMs": 444,
+          "audioBufferMs": 1409,
+          "audioConcealedPct": 0,
+          "audioNonSilentConcealedPct": 0
+        }
+      }
+    ],
+    "codecShootoutVp9": [
+      {
+        "tag": "codec-vp9",
+        "profileKey": "hotel350k",
+        "profileLabel": "Bad Hotel Wi-Fi (350k / 150ms / 20ms jit / 2% loss)",
+        "codecOverride": "vp9",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 343,
+            "wireOutKbps": 315,
+            "packetsIn": 2424,
+            "packetsSent": 2335,
+            "dropsQueue": 57,
+            "dropsLoss": 56,
+            "lossTotalPct": 4.66,
+            "avgQueueMs": 57.1,
+            "maxQueueMs": 179.8
+          },
+          "bToA": {
+            "wireInKbps": 314,
+            "wireOutKbps": 303,
+            "packetsIn": 2427,
+            "packetsSent": 2391,
+            "dropsQueue": 32,
+            "dropsLoss": 32,
+            "lossTotalPct": 2.64,
+            "avgQueueMs": 50.3,
+            "maxQueueMs": 179.7
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 72,
+          "totalSamples": 72,
+          "vmafMean": 31.37,
+          "vmafP5": 0,
+          "ssimMean": 0.9384,
+          "psnrMean": 29.96
+        },
+        "axisB_temporal": {
+          "presentedFps": 21.5,
+          "p95InterFrameMs": 100.2,
+          "maxInterFrameMs": 1126,
+          "staleSamplePct": 11.1,
+          "webrtcFreezes": 4,
+          "webrtcFreezeSec": 2.32
+        },
+        "axisC_frameAge": {
+          "medianMs": 274,
+          "p95Ms": 1189,
+          "samples": 35
+        },
+        "senderPeerA": {
+          "codec": "video/VP9",
+          "encoder": "libvpx",
+          "outRes": "480x270",
+          "encodedFps": 25.7,
+          "qpAvg": 144.6,
+          "encodeMsPerFrame": 1.53,
+          "videoOutKbps": 258,
+          "audioOutKbps": 14,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 294,
+          "limitReason": "bandwidth",
+          "rttMs": 200
+        },
+        "receiverPeerB": {
+          "codec": "video/VP9",
+          "res": "480x270",
+          "decodedFps": 26.8,
+          "framesDropped": 37,
+          "videoInKbps": 233,
+          "audioInKbps": 14,
+          "videoBufferMs": 349,
+          "audioBufferMs": 207,
+          "audioConcealedPct": 0.08,
+          "audioNonSilentConcealedPct": 0.08
+        }
+      },
+      {
+        "tag": "codec-vp9",
+        "profileKey": "severe150k",
+        "profileLabel": "Severe 4G (150k / 200ms / 30ms jit / 5% loss)",
+        "codecOverride": "vp9",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 400,
+            "wireOutKbps": 141,
+            "packetsIn": 2381,
+            "packetsSent": 1622,
+            "dropsQueue": 650,
+            "dropsLoss": 126,
+            "lossTotalPct": 32.59,
+            "avgQueueMs": 136,
+            "maxQueueMs": 220
+          },
+          "bToA": {
+            "wireInKbps": 523,
+            "wireOutKbps": 140,
+            "packetsIn": 2671,
+            "packetsSent": 1732,
+            "dropsQueue": 835,
+            "dropsLoss": 117,
+            "lossTotalPct": 35.64,
+            "avgQueueMs": 135.6,
+            "maxQueueMs": 219.9
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 72,
+          "totalSamples": 72,
+          "vmafMean": 23.68,
+          "vmafP5": 0,
+          "ssimMean": 0.8979,
+          "psnrMean": 28.61
+        },
+        "axisB_temporal": {
+          "presentedFps": 4.9,
+          "p95InterFrameMs": 399.8,
+          "maxInterFrameMs": 1924.9,
+          "staleSamplePct": 52.8,
+          "webrtcFreezes": 7,
+          "webrtcFreezeSec": 2.41
+        },
+        "axisC_frameAge": {
+          "medianMs": 844,
+          "p95Ms": 2315,
+          "samples": 26
+        },
+        "senderPeerA": {
+          "codec": "video/VP9",
+          "encoder": "libvpx",
+          "outRes": "320x180",
+          "encodedFps": 10.8,
+          "qpAvg": 186.6,
+          "encodeMsPerFrame": 1.21,
+          "videoOutKbps": 317,
+          "audioOutKbps": 20,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 88,
+          "limitReason": "bandwidth",
+          "rttMs": 293
+        },
+        "receiverPeerB": {
+          "codec": "video/VP9",
+          "res": "320x180",
+          "decodedFps": 8.7,
+          "framesDropped": 67,
+          "videoInKbps": 74,
+          "audioInKbps": 18,
+          "videoBufferMs": 600,
+          "audioBufferMs": 318,
+          "audioConcealedPct": 0.38,
+          "audioNonSilentConcealedPct": 0.38
+        }
+      }
+    ],
+    "codecShootoutAv1": [
+      {
+        "tag": "codec-av1",
+        "profileKey": "hotel350k",
+        "profileLabel": "Bad Hotel Wi-Fi (350k / 150ms / 20ms jit / 2% loss)",
+        "codecOverride": "av1",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 313,
+            "wireOutKbps": 299,
+            "packetsIn": 2112,
+            "packetsSent": 2039,
+            "dropsQueue": 19,
+            "dropsLoss": 51,
+            "lossTotalPct": 3.31,
+            "avgQueueMs": 30.3,
+            "maxQueueMs": 179.5
+          },
+          "bToA": {
+            "wireInKbps": 267,
+            "wireOutKbps": 264,
+            "packetsIn": 2015,
+            "packetsSent": 1995,
+            "dropsQueue": 0,
+            "dropsLoss": 31,
+            "lossTotalPct": 1.54,
+            "avgQueueMs": 26.9,
+            "maxQueueMs": 141.6
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 72,
+          "totalSamples": 72,
+          "vmafMean": 41.85,
+          "vmafP5": 15.84,
+          "ssimMean": 0.9544,
+          "psnrMean": 31.13
+        },
+        "axisB_temporal": {
+          "presentedFps": 23.8,
+          "p95InterFrameMs": 67,
+          "maxInterFrameMs": 681.6,
+          "staleSamplePct": 5.6,
+          "webrtcFreezes": 3,
+          "webrtcFreezeSec": 0.76
+        },
+        "axisC_frameAge": {
+          "medianMs": 310,
+          "p95Ms": 505,
+          "samples": 38
+        },
+        "senderPeerA": {
+          "codec": "video/AV1",
+          "encoder": "libaom",
+          "outRes": "480x270",
+          "encodedFps": 27.8,
+          "qpAvg": 118.5,
+          "encodeMsPerFrame": 1.43,
+          "videoOutKbps": 236,
+          "audioOutKbps": 20,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 277,
+          "limitReason": "bandwidth",
+          "rttMs": 189
+        },
+        "receiverPeerB": {
+          "codec": "video/AV1",
+          "res": "480x270",
+          "decodedFps": 27.9,
+          "framesDropped": 19,
+          "videoInKbps": 224,
+          "audioInKbps": 20,
+          "videoBufferMs": 267,
+          "audioBufferMs": 271,
+          "audioConcealedPct": 0.12,
+          "audioNonSilentConcealedPct": 0.12
+        }
+      },
+      {
+        "tag": "codec-av1",
+        "profileKey": "severe150k",
+        "profileLabel": "Severe 4G (150k / 200ms / 30ms jit / 5% loss)",
+        "codecOverride": "av1",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 151,
+            "wireOutKbps": 103,
+            "packetsIn": 1694,
+            "packetsSent": 1507,
+            "dropsQueue": 119,
+            "dropsLoss": 80,
+            "lossTotalPct": 11.75,
+            "avgQueueMs": 53.1,
+            "maxQueueMs": 219.7
+          },
+          "bToA": {
+            "wireInKbps": 851,
+            "wireOutKbps": 149,
+            "packetsIn": 3221,
+            "packetsSent": 1430,
+            "dropsQueue": 1638,
+            "dropsLoss": 150,
+            "lossTotalPct": 55.51,
+            "avgQueueMs": 179.6,
+            "maxQueueMs": 220
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 72,
+          "totalSamples": 72,
+          "vmafMean": 23.54,
+          "vmafP5": 16.79,
+          "ssimMean": 0.9277,
+          "psnrMean": 29.61
+        },
+        "axisB_temporal": {
+          "presentedFps": 7.9,
+          "p95InterFrameMs": 266.5,
+          "maxInterFrameMs": 3000.3,
+          "staleSamplePct": 38.9,
+          "webrtcFreezes": 8,
+          "webrtcFreezeSec": 6.32
+        },
+        "axisC_frameAge": {
+          "medianMs": 209,
+          "p95Ms": 687,
+          "samples": 35
+        },
+        "senderPeerA": {
+          "codec": "video/AV1",
+          "encoder": "libaom",
+          "outRes": "320x180",
+          "encodedFps": 12.5,
+          "qpAvg": 198.3,
+          "encodeMsPerFrame": 0.86,
+          "videoOutKbps": 78,
+          "audioOutKbps": 20,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 90,
+          "limitReason": "bandwidth",
+          "rttMs": 426
+        },
+        "receiverPeerB": {
+          "codec": "video/AV1",
+          "res": "320x180",
+          "decodedFps": 12.8,
+          "framesDropped": 21,
+          "videoInKbps": 36,
+          "audioInKbps": 19,
+          "videoBufferMs": 685,
+          "audioBufferMs": 288,
+          "audioConcealedPct": 0.24,
+          "audioNonSilentConcealedPct": 0.24
+        }
+      }
+    ],
+    "optimizedDec26": [
+      {
+        "tag": "optimized-v4",
+        "profileKey": "hotel350k",
+        "profileLabel": "Bad Hotel Wi-Fi (350k / 150ms / 20ms jit / 2% loss)",
+        "codecOverride": "default",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 123,
+            "wireOutKbps": 119,
+            "packetsIn": 1730,
+            "packetsSent": 1683,
+            "dropsQueue": 0,
+            "dropsLoss": 41,
+            "lossTotalPct": 2.37,
+            "avgQueueMs": 8.4,
+            "maxQueueMs": 66.7
+          },
+          "bToA": {
+            "wireInKbps": 177,
+            "wireOutKbps": 175,
+            "packetsIn": 1889,
+            "packetsSent": 1859,
+            "dropsQueue": 0,
+            "dropsLoss": 28,
+            "lossTotalPct": 1.48,
+            "avgQueueMs": 15.2,
+            "maxQueueMs": 112.2
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 77,
+          "totalSamples": 77,
+          "vmafMean": 61.26,
+          "vmafP5": 56.39,
+          "ssimMean": 0.9634,
+          "psnrMean": 33.25
+        },
+        "axisB_temporal": {
+          "presentedFps": 12.9,
+          "p95InterFrameMs": 199.5,
+          "maxInterFrameMs": 1299.9,
+          "staleSamplePct": 0,
+          "webrtcFreezes": 4,
+          "webrtcFreezeSec": 1.2
+        },
+        "axisC_frameAge": {
+          "medianMs": 475,
+          "p95Ms": 908,
+          "samples": 38
+        },
+        "senderPeerA": {
+          "codec": "video/AV1",
+          "encoder": "libaom",
+          "outRes": "640x360",
+          "encodedFps": 17.1,
+          "qpAvg": 182.6,
+          "encodeMsPerFrame": 11.48,
+          "videoOutKbps": 71,
+          "audioOutKbps": 15,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 76,
+          "limitReason": "bandwidth",
+          "rttMs": 170
+        },
+        "receiverPeerB": {
+          "codec": "video/AV1",
+          "res": "640x360",
+          "decodedFps": 17.3,
+          "framesDropped": 0,
+          "videoInKbps": 69,
+          "audioInKbps": 15,
+          "videoBufferMs": 243,
+          "audioBufferMs": 483,
+          "audioConcealedPct": 2.73,
+          "audioNonSilentConcealedPct": 2.73
+        }
+      },
+      {
+        "tag": "optimized-v4",
+        "profileKey": "severe150k",
+        "profileLabel": "Severe 4G (150k / 200ms / 30ms jit / 5% loss)",
+        "codecOverride": "default",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 107,
+            "wireOutKbps": 102,
+            "packetsIn": 1620,
+            "packetsSent": 1562,
+            "dropsQueue": 1,
+            "dropsLoss": 85,
+            "lossTotalPct": 5.31,
+            "avgQueueMs": 30.8,
+            "maxQueueMs": 190.2
+          },
+          "bToA": {
+            "wireInKbps": 148,
+            "wireOutKbps": 125,
+            "packetsIn": 1732,
+            "packetsSent": 1648,
+            "dropsQueue": 46,
+            "dropsLoss": 76,
+            "lossTotalPct": 7.04,
+            "avgQueueMs": 58.9,
+            "maxQueueMs": 219.7
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 80,
+          "totalSamples": 80,
+          "vmafMean": 23.73,
+          "vmafP5": 6.72,
+          "ssimMean": 0.9303,
+          "psnrMean": 29.51
+        },
+        "axisB_temporal": {
+          "presentedFps": 10.9,
+          "p95InterFrameMs": 199.9,
+          "maxInterFrameMs": 449.2,
+          "staleSamplePct": 12.5,
+          "webrtcFreezes": 8,
+          "webrtcFreezeSec": 2.97
+        },
+        "axisC_frameAge": {
+          "medianMs": 211,
+          "p95Ms": 530,
+          "samples": 37
+        },
+        "senderPeerA": {
+          "codec": "video/AV1",
+          "encoder": "libaom",
+          "outRes": "320x180",
+          "encodedFps": 14.3,
+          "qpAvg": 166.6,
+          "encodeMsPerFrame": 0.61,
+          "videoOutKbps": 47,
+          "audioOutKbps": 14,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 121,
+          "limitReason": "bandwidth",
+          "rttMs": 317
+        },
+        "receiverPeerB": {
+          "codec": "video/AV1",
+          "res": "320x180",
+          "decodedFps": 15.5,
+          "framesDropped": 0,
+          "videoInKbps": 43,
+          "audioInKbps": 14,
+          "videoBufferMs": 471,
+          "audioBufferMs": 482,
+          "audioConcealedPct": 0.16,
+          "audioNonSilentConcealedPct": 0.16
+        }
+      },
+      {
+        "tag": "optimized-v4",
+        "profileKey": "bufferbloat",
+        "profileLabel": "Bufferbloat (350k / 80ms / 1500ms queue / 0% loss)",
+        "codecOverride": "default",
+        "shaperVerified": true,
+        "shaper": {
+          "aToB": {
+            "wireInKbps": 216,
+            "wireOutKbps": 237,
+            "packetsIn": 1902,
+            "packetsSent": 2020,
+            "dropsQueue": 0,
+            "dropsLoss": 0,
+            "lossTotalPct": 0,
+            "avgQueueMs": 90.1,
+            "maxQueueMs": 1293.1
+          },
+          "bToA": {
+            "wireInKbps": 265,
+            "wireOutKbps": 272,
+            "packetsIn": 2070,
+            "packetsSent": 2149,
+            "dropsQueue": 0,
+            "dropsLoss": 0,
+            "lossTotalPct": 0,
+            "avgQueueMs": 34.2,
+            "maxQueueMs": 455.8
+          }
+        },
+        "axisA_spatialTimeline": {
+          "validMatched": 80,
+          "totalSamples": 80,
+          "vmafMean": 56.63,
+          "vmafP5": 43.5,
+          "ssimMean": 0.9648,
+          "psnrMean": 32.65
+        },
+        "axisB_temporal": {
+          "presentedFps": 18.4,
+          "p95InterFrameMs": 83.9,
+          "maxInterFrameMs": 350,
+          "staleSamplePct": 5,
+          "webrtcFreezes": 2,
+          "webrtcFreezeSec": 2.51
+        },
+        "axisC_frameAge": {
+          "medianMs": 141,
+          "p95Ms": 400,
+          "samples": 41
+        },
+        "senderPeerA": {
+          "codec": "video/AV1",
+          "encoder": "libaom",
+          "outRes": "640x360",
+          "encodedFps": 18.9,
+          "qpAvg": 143.7,
+          "encodeMsPerFrame": 0.9,
+          "videoOutKbps": 155,
+          "audioOutKbps": 14,
+          "audioCodec": "audio/opus",
+          "availOutKbps": 281,
+          "limitReason": "bandwidth",
+          "rttMs": 116
+        },
+        "receiverPeerB": {
+          "codec": "video/AV1",
+          "res": "640x360",
+          "decodedFps": 19.8,
+          "framesDropped": 0,
+          "videoInKbps": 173,
+          "audioInKbps": 15,
+          "videoBufferMs": 273,
+          "audioBufferMs": 1254,
+          "audioConcealedPct": 0,
+          "audioNonSilentConcealedPct": 0
+        }
+      }
+    ]
+  }
+}
