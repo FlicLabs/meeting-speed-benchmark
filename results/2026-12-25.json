@@ -1,0 +1,56 @@
+{
+  "benchmarkDate": "2026-12-25",
+  "canonicalReport": "https://meetful.com/speed",
+  "methodology": {
+    "joinProfiles": {
+      "desktopCold": "Broadband uncapped, empty cache (3-run median)",
+      "mobile4g": "1.6 Mbps down / 750 kbps up / 150 ms RTT / 4x CPU slowdown",
+      "poor3gHotelWifi": "400 kbps down / 300 kbps up / 300 ms RTT / 4x CPU slowdown"
+    },
+    "webrtcEquivalency": "Identical 1280x720@30fps moving talking-head canvas + 380 Hz tone, strict RTCRtpSender.setParameters() total-uplink cap verified via outbound-rtp bytes sent over 8s live windows",
+    "caveats": [
+      "Both 1:1 peers ran on the same macOS host for zero clock skew; Meetful 1:1 P2P latency (30 ms) captures codec + pipeline delay with near-zero wire RTT. Real geographic distance adds direct wire propagation to P2P, while Meetful 5-person edge SFU (122 ms median) includes real WAN transit to edge PoPs.",
+      "Google Meet consumer rooms require Google sign-in; Meet room metrics were measured signed-in on live rooms.",
+      "Zoom Web requires host OAuth or native client for live WebRTC media; Zoom is reported only in directly measured join-screen benchmarks and never estimated."
+    ]
+  },
+  "joinScreen": {
+    "meetful": { "coldTotalKB": 481, "coldJsKB": 221, "desktopColdSec": 0.65, "desktopWarmMs": 301, "mobile4gSec": 0.68, "poor400kSec": 1.97, "guestLoginRequired": false },
+    "zoomWeb": { "coldTotalKB": 3095, "coldJsKB": 1507, "desktopColdSec": 2.41, "desktopWarmMs": 585, "mobile4gSec": 11.20, "poor400kSec": null, "poor400kStatus": "timed_out_gt_28s", "guestLoginRequired": false },
+    "googleMeet": { "coldTotalKB": 8795, "coldDecodedMB": 16.8, "desktopColdLoadSec": 5.73, "desktopWarmLoadSec": 1.54, "mobile4gLcpSec": 30.60, "poor400kStatus": "signin_wall_or_gt_60s", "guestLoginRequired": true },
+    "teamsWeb": { "coldTotalKB": 5875, "coldJsKB": 5781, "desktopColdSec": 5.45, "desktopWarmSec": 2.89, "mobile4gDesktopSec": 36.74, "mobileWebBlocked": true, "poor400kStatus": "timed_out_gt_60s" }
+  },
+  "clickToConversationMs": {
+    "meetful1to1Warm": 149,
+    "meetful1to1Cold": 692,
+    "meetful5PersonWarm": 1616,
+    "googleMeet1to1Prewarmed": 781,
+    "teamsWebPostAdmit": 2704,
+    "teamsWebInclLobby": 7328
+  },
+  "glassToGlassMedianMs": {
+    "meetful1to1DirectSameHost": 30,
+    "meetful5PersonGlobalEdgeSfu": 122,
+    "googleMeet1to1CloudRelay": 283
+  },
+  "equivalency1to1_8s": {
+    "cleanBroadband": {
+      "meetful": { "resolution": "1280x720", "fps": 29.1, "freezes": 0, "uplinkKbps": 1119, "downlinkKbps": 1119, "videoBufferMs": 9 },
+      "googleMeet": { "resolution": "1280x720", "fps": 27.2, "freezes": 0, "downlinkKbps": 1317, "videoBufferMs": 170, "cloudRttMs": 48 },
+      "teamsWeb": { "resolution": "960x540", "fps": 19.3, "freezes": 2, "freezeSec": 2.19, "downlinkKbps": 608, "videoBufferMs": 39, "cloudRttMs": 74 }
+    },
+    "hotelWifi350kbps": {
+      "meetful": { "resolution": "1280x720", "fps": 29.5, "freezes": 0, "uplinkKbps": 334, "downlinkKbps": 334, "videoBufferMs": 8 },
+      "googleMeet": { "resolution": "1280x720", "fps": 28.5, "freezes": 0, "uplinkKbps": 340, "downlinkKbps": 1423, "videoBufferMs": 170, "note": "H.265 up transcoded to VP9 down (4.3x downlink inflation)" },
+      "teamsWeb": { "resolution": "960x540", "fps": 29.2, "freezes": 0, "uplinkKbps": 346, "downlinkKbps": 336, "videoBufferMs": 102, "rttMs": 94 }
+    },
+    "severe4g150kbps": {
+      "meetful": { "resolution": "1280x720", "fps": 29.5, "freezes": 0, "uplinkKbps": 149, "downlinkKbps": 149, "videoBufferMs": 8 },
+      "googleMeet": { "resolution": "1280x720", "fps": 28.6, "freezes": 0, "uplinkKbps": 148, "downlinkKbps": 1495, "videoBufferMs": 118, "note": "H.265 up transcoded to VP9 down (10x downlink inflation)" },
+      "teamsWeb": { "resolution": "320x180", "fps": 28.9, "freezes": 1, "freezeSec": 0.25, "uplinkKbps": 139, "downlinkKbps": 140, "videoBufferMs": 130, "rttMs": 166 }
+    }
+  },
+  "wifiTo5gHandoff": {
+    "meetful": { "medianHandoverMs": 768, "blackFrames": 0, "droppedCalls": 0, "trials": 12 }
+  }
+}
