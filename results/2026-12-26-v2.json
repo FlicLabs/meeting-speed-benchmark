@@ -59,6 +59,41 @@
         "cssKB": 81.4,
         "reqCount": 31
       }
+    },
+    "afterDec26Round2": {
+      "deployedRev": "17289228bb658796de97976730a4a2445d294e14",
+      "mainRev": "ddac8f4e",
+      "roomUrl": "https://meetful.com/tns-uari-fxk",
+      "notes": "After extracting 8 lazy in-call JS modules, 3 optional CSS files, deferring /auth.js on cold guests, async external /greenroom.js, and wiring deploy-time speed budgets (scripts/check-speed-budget.mjs). Local prod-mode CDP: 397 ms 4G ready / 2,028 ms load / 443.1 KB / 27 reqs; 1,602 ms 3G ready / 7,279 ms load.",
+      "mobile4g": {
+        "readyMs": 712,
+        "loadMs": 2299,
+        "appJsMs": 2615,
+        "fcpMs": 600,
+        "lcpMs": 620,
+        "bytesAtReadyKB": 41.6,
+        "totalKB": 442.4,
+        "jsKB": 218.3,
+        "cssKB": 75.1,
+        "reqCount": 29
+      },
+      "poor3g": {
+        "readyMs": 1743,
+        "loadMs": 7267,
+        "appJsMs": 9507,
+        "fcpMs": 1416,
+        "lcpMs": 1440,
+        "bytesAtReadyKB": 42.7,
+        "totalKB": 442.5,
+        "jsKB": 218.4,
+        "cssKB": 75.1,
+        "reqCount": 29
+      },
+      "threeRunMediansViaBenchJoin": {
+        "broadband": { "medianReadyMs": 921, "medianLoadMs": 1472, "medianBytesAtReadyKB": 32.0, "medianTotalKB": 442.4, "medianJsKB": 218.3, "medianCssKB": 75.1, "medianRequests": 28, "note": "Includes cross-US fly-replay hop while iad VM drained an active 2-person call" },
+        "mobile4g": { "medianReadyMs": 987, "medianLoadMs": 2516, "medianBytesAtReadyKB": 41.7, "medianTotalKB": 442.4, "medianJsKB": 218.3, "medianCssKB": 75.1, "medianRequests": 28 },
+        "poor3g": { "medianReadyMs": 2107, "medianLoadMs": 7762, "medianBytesAtReadyKB": 42.7, "medianTotalKB": 442.4, "medianJsKB": 218.4, "medianCssKB": 75.1, "medianRequests": 28 }
+      }
     }
   },
   "realVideoShaper": {

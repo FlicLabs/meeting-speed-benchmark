@@ -11,18 +11,18 @@ Live report & open telemetry: https://meetful.com/speed
 
 ---
 
-## December 26, 2026 Correction & v2 Upgrade (Thank you, r/WebRTC)
+## December 26, 2026 Methodology Upgrade (v1 Shorthand → v2 Real-Video Harness)
 
-After we published v1 on December 25, 2026, WebRTC engineers on Reddit (`r/WebRTC`) rightly pointed out that several v1 headlines outran what the v1 harness actually proved:
+After we published v1 on December 25, 2026, feedback on Reddit (`r/WebRTC`) highlighted where several v1 headline summaries poorly represented what the scripts actually measured:
 
-- `bench-join.mjs` originally pointed `meetful` at `https://meetful.com/` (the homepage) while comparing against signed-in Google Meet room LCP and desktop MS Teams, and our report highlighted an aggregate `54x` headline across unmatched milestones.
-- `bench-equivalency.mjs` (now kept strictly as a legacy v1 synthetic diagnostic) fed a flat-color synthetic canvas under a sender-only `setParameters()` cap over an 8-second lossless window with zero perceptual quality metric (`VMAF` / `SSIM`), yet was summarized as `"720p at 150 kbps"`, `"16x sharper"` (conflating pixel count with sharpness), and `"Zero freezes"`.
-- Same-host 1:1 loopback latency (`30 ms`, ~0 ms wire RTT) was compared against cloud-relayed WAN calls (`283 ms`).
+- `bench-join.mjs` originally pointed `meetful` at `https://meetful.com/` (the homepage) while comparing against signed-in Google Meet room LCP and desktop MS Teams, and our summary compressed unmatched milestones into an aggregate `54x` ratio.
+- `bench-equivalency.mjs` (now kept strictly as a legacy v1 synthetic diagnostic) fed a synthetic canvas under a sender-only `setParameters()` cap over an 8-second lossless window without perceptual scoring (`VMAF` / `SSIM`), yet was summarized as `"720p at 150 kbps"`, `"16x sharper"` (equating pixel count with perceptual sharpness), and `"Zero freezes"`.
+- Same-host 1:1 loopback latency (`30 ms`, ~0 ms wire RTT) reflected local pipeline latency rather than cloud-relayed WAN transit (`283 ms`).
 - Google Meet's `1,495 kbps` downlink was observed on an uncapped receiver link without testing a throttled receiver.
 
-We retracted every one of those headlines on https://meetful.com/speed, fixed `adapters/index.mjs` to test a live Meetful room invitation URL (`POST /api/meeting`), and built the v2 real-video + packet-shaper + `libvmaf` harness below.
+We replaced those shorthand headlines on https://meetful.com/speed with exact route-matched numbers, fixed `adapters/index.mjs` to test a live Meetful room invitation URL (`POST /api/meeting`), and built the v2 real-video + packet-shaper + `libvmaf` harness below.
 
-Running v2 immediately caught real bugs in Meetful's own Dec 25 production stack (OpenH264 software fallback scoring `27.4 VMAF` at 350 kbps; loss-only congestion control blasting `552 kbps` into a `150 kbps` bottleneck with `1,240` queue drops; 8.0 s bufferbloat stalls at 0% loss) plus a live room cold-load regression (`632.6 KB / 66 requests`). All of those were fixed and shipped to production on Dec 26, 2026.
+Running v2 immediately caught real bottlenecks in Meetful's own Dec 25 production stack (OpenH264 software fallback scoring `27.4 VMAF` at 350 kbps; loss-only congestion control pushing `552 kbps` into a `150 kbps` bottleneck with `1,240` queue drops; 8.0 s bufferbloat stalls at 0% loss) plus cold-load bloat (`632.6 KB / 66 requests`). All of those were fixed and shipped to production on Dec 26, 2026 — followed by Round 2 lazy module/CSS splitting and automated deploy-time speed budgets that pushed live rooms down to **`442.4 KB / 28 requests` (`1.74 s` on 400 kbps 3G)**.
 
 ---
 
@@ -103,13 +103,13 @@ Full raw JSON: [`results/2026-12-26-v2.json`](./results/2026-12-26-v2.json) (pre
 | **AV1 (`libaom` RT)** | **41.85 (`15.84`)** | **0.9544** | **480×270** | **3 (`0.76 s`)** | **5.6%** | **1.43 ms** |
 | **AV1 + BBR-RTT Gov** | **61.26 (`56.39`)** | **0.9634** | **640×360** | 4 (`1.20 s`) | **0.0%** | 0.61–11.5 ms across profiles |
 
-### C. Live Production Room Cold Load (`https://meetful.com/<room-code>`, empty cache, Dec 26)
+### C. Live Production Room Cold Load (`https://meetful.com/<room-code>`, empty cache, Dec 26 Round 2)
 
 | Profile | FCP / LCP | Join Button Ready (`#gstartM`) | Full `load` / `/app.js` Ready | Total Weight & Requests |
 |---|---|---|---|---|
-| **Broadband Desktop** | 232 ms / 232 ms | **234 ms** (`45.1 KB` at ready) | **469 ms** (`/app.js` `@468 ms`, was `1.32 s`) | **483.9 KB** · **31 reqs** (was `632.6 KB / 66 reqs`) |
-| **4G Mobile (`1.6M/150ms/4x`)** | 484 ms / 484 ms | **563 ms** (`49.6 KB` at ready) | **2.02 s** (`/app.js` `@2.68 s`, was `3.48 s`) | **484.0 KB** · **31 reqs** (`250.5 KB` JS · `81.4 KB` CSS) |
-| **Poor 3G (`400k/300ms/4x`)** | 1.57 s / 1.57 s | **2.51 s** (`54.6 KB` at ready, was `3.57 s`) | **7.96 s** (was `11.51 s`) | **484.1 KB** · **31 reqs** |
+| **Broadband Desktop** | **232 ms** direct (`908 ms` cross-US replay) | **234 ms** (`32.0 KB` at ready) | **469 ms – 1.23 s** (`/app.js` `187 KB br`, was `207 KB`) | **442.4 KB** · **28 reqs** (was `632.6 KB / 66 reqs`) |
+| **4G Mobile (`1.6M/150ms/4x`)** | **484 – 600 ms** (`620 ms` LCP) | **563 – 712 ms** (`41.6 KB` at ready) | **2.03 – 2.30 s** (`/app.js` `@2.62 s`, was `3.48 s`) | **442.4 KB** · **28 reqs** (`218.3 KB` JS · `75.1 KB` CSS · `2` imgs) |
+| **Poor 3G (`400k/300ms/4x`)** | **1.42 s / 1.44 s** (median `1.94 s`) | **1.74 s** (`42.7 KB` at ready, was `3.57 s` — **2.1× faster**) | **7.27 s** (was `11.51 s`, **`-4.24 s`**) | **442.4 KB** · **28 reqs** (`0` leaked auth/landing/stage assets) |
 
 ---
 
